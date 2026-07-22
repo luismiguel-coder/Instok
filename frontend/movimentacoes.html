@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Instock - Movimentações</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    body { background-color: #f1f5f9; }
+    .wrapper { display: flex; width: 100%; }
+    #sidebar {
+      min-width: 250px; max-width: 250px; min-height: 100vh;
+      background: var(--card-bg); border-right: 1px solid #e2e8f0;
+    }
+    #content { width: 100%; padding: 20px; }
+    .nav-item { margin-bottom: 0.5rem; }
+    .nav-link.active { background-color: var(--primary-color); color: white; border-radius: 8px; }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <!-- Sidebar -->
+    <nav id="sidebar" class="p-3">
+      <div class="sidebar-header mb-4 mt-2 px-2 text-center">
+        <h3 class="text-primary fw-bold">Instock</h3>
+      </div>
+      <ul class="list-unstyled components">
+        <li class="nav-item"><a href="dashboard.html" class="nav-link px-3 py-2">Dashboard</a></li>
+        <li class="nav-item"><a href="produtos.html" class="nav-link px-3 py-2">Produtos</a></li>
+        <li class="nav-item"><a href="movimentacoes.html" class="nav-link active px-3 py-2">Movimentações</a></li>
+      </ul>
+      <div class="mt-5 px-3">
+        <p class="text-muted small mb-1">Logado como:</p>
+        <strong id="userNameDisplay">Usuário</strong>
+        <br>
+        <button onclick="logout()" class="btn btn-sm btn-outline-danger mt-3 w-100">Sair</button>
+      </div>
+    </nav>
+
+    <!-- Page Content -->
+    <div id="content">
+      <nav class="navbar navbar-expand-lg navbar-light bg-light rounded shadow-sm mb-4 px-3">
+        <span class="navbar-brand mb-0 h1">Registrar Movimentação</span>
+      </nav>
+
+      <div class="container-fluid">
+        <div class="row">
+          <!-- Formulário -->
+          <div class="col-md-5 mb-4">
+            <div class="card p-4 shadow-sm">
+              <h5 class="mb-4">Nova Movimentação</h5>
+              
+              <!-- Alerta Dinâmico -->
+              <div id="movAlerta" class="alert d-none" role="alert"></div>
+
+              <form id="movimentacaoForm">
+                <div class="mb-3">
+                  <label class="form-label">Produto</label>
+                  <select class="form-select" id="movProduto" required>
+                    <option value="" disabled selected>Selecione um produto...</option>
+                  </select>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Tipo de Movimentação</label>
+                  <div class="d-flex gap-3 mt-2">
+                    <div class="form-check">
+                      <input class="form-check-input" type="radio" name="movTipo" id="tipoEntrada" value="entrada" checked>
+                      <label class="form-check-label text-success fw-bold" for="tipoEntrada">
+                        <i class="bi bi-arrow-down-circle"></i> Entrada
+                      </label>
+                    </div>
+                    <div class="form-check">
+                      <input class="form-check-input" type="radio" name="movTipo" id="tipoSaida" value="saida">
+                      <label class="form-check-label text-danger fw-bold" for="tipoSaida">
+                        <i class="bi bi-arrow-up-circle"></i> Saída
+                      </label>
+                    </div>
+                  </div>
+                </div>
+                <div class="mb-4">
+                  <label class="form-label">Quantidade</label>
+                  <input type="number" class="form-control" id="movQtd" min="1" required>
+                </div>
+                <button type="submit" class="btn btn-primary w-100">Registrar</button>
+              </form>
+            </div>
+          </div>
+
+          <!-- Histórico (Simulado apenas em memória durante o teste) -->
+          <div class="col-md-7 mb-4">
+            <div class="card p-4 shadow-sm h-100">
+              <h5 class="mb-4">Histórico Recente</h5>
+              <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                  <thead>
+                    <tr>
+                      <th>Produto</th>
+                      <th>Tipo</th>
+                      <th>Qtd</th>
+                      <th>Data/Hora</th>
+                    </tr>
+                  </thead>
+                  <tbody id="historicoTableBody">
+                    <tr>
+                      <td colspan="4" class="text-center text-muted">Nenhuma movimentação registrada na sessão.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/movimentacoes.js"></script>
+</body>
+</html>
