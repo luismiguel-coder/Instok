@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Instock - Produtos</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Link para Bootstrap Icons (opcional para os botões) -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    body { background-color: #f1f5f9; }
+    .wrapper { display: flex; width: 100%; }
+    #sidebar {
+      min-width: 250px; max-width: 250px; min-height: 100vh;
+      background: var(--card-bg); border-right: 1px solid #e2e8f0;
+    }
+    #content { width: 100%; padding: 20px; }
+    .nav-item { margin-bottom: 0.5rem; }
+    .nav-link.active { background-color: var(--primary-color); color: white; border-radius: 8px; }
+    .btn-action { margin-right: 5px; }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <!-- Sidebar (Mesmo do Dashboard) -->
+    <nav id="sidebar" class="p-3">
+      <div class="sidebar-header mb-4 mt-2 px-2 text-center">
+        <h3 class="text-primary fw-bold">Instock</h3>
+      </div>
+      <ul class="list-unstyled components">
+        <li class="nav-item"><a href="dashboard.html" class="nav-link px-3 py-2">Dashboard</a></li>
+        <li class="nav-item"><a href="produtos.html" class="nav-link active px-3 py-2">Produtos</a></li>
+        <li class="nav-item"><a href="movimentacoes.html" class="nav-link px-3 py-2">Movimentações</a></li>
+      </ul>
+      <div class="mt-5 px-3">
+        <p class="text-muted small mb-1">Logado como:</p>
+        <strong id="userNameDisplay">Usuário</strong>
+        <br>
+        <button onclick="logout()" class="btn btn-sm btn-outline-danger mt-3 w-100">Sair</button>
+      </div>
+    </nav>
+
+    <!-- Page Content -->
+    <div id="content">
+      <nav class="navbar navbar-expand-lg navbar-light bg-light rounded shadow-sm mb-4 px-3">
+        <span class="navbar-brand mb-0 h1">Gestão de Produtos</span>
+        <div class="ms-auto" id="adminControls" style="display: none;">
+          <!-- INSTRUÇÃO DE IMAGEM: O ícone de + é via bootstrap-icons, não necessita imagem externa. -->
+          <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#produtoModal" onclick="prepararNovoProduto()">
+            <i class="bi bi-plus-lg"></i> Novo Produto
+          </button>
+        </div>
+      </nav>
+
+      <div class="container-fluid">
+        <div class="card p-3 shadow-sm">
+          <div class="table-responsive">
+            <table class="table table-hover align-middle">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Nome do Produto</th>
+                  <th>Categoria</th>
+                  <th>Estoque Atual</th>
+                  <th>Mínimo</th>
+                  <th>Validade</th>
+                  <th class="text-center" id="thAcoes">Ações</th>
+                </tr>
+              </thead>
+              <tbody id="produtosTableBody">
+                <!-- Preenchido via JavaScript -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Cadastro/Edição de Produto -->
+  <div class="modal fade" id="produtoModal" tabindex="-1" aria-labelledby="produtoModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="produtoModalLabel">Novo Produto</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <form id="produtoForm">
+            <input type="hidden" id="prodId">
+            <div class="mb-3">
+              <label class="form-label">Nome do Produto</label>
+              <input type="text" class="form-control" id="prodNome" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Categoria</label>
+              <input type="text" class="form-control" id="prodCat" required>
+            </div>
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label class="form-label">Quantidade</label>
+                <input type="number" class="form-control" id="prodQtd" required min="0">
+              </div>
+              <div class="col-md-6 mb-3">
+                <label class="form-label">Estoque Mín.</label>
+                <input type="number" class="form-control" id="prodMin" required min="0">
+              </div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Validade (Opcional)</label>
+              <input type="date" class="form-control" id="prodVal">
+            </div>
+            <button type="submit" class="btn btn-primary w-100">Salvar Produto</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Exclusão -->
+  <div class="modal fade" id="deleteModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-sm">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title text-danger">Excluir Produto</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <p>Tem certeza que deseja excluir este produto?</p>
+          <input type="hidden" id="deleteProdId">
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="button" class="btn btn-danger" onclick="confirmarExclusao()">Excluir</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/produtos.js"></script>
+</body>
+</html>
