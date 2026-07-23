@@ -32,6 +32,9 @@ function renderizarTabela() {
   const produtos = getProdutos();
   const tbody = document.getElementById('produtosTableBody');
   tbody.innerHTML = '';
+  
+  // Roda a engine de IA antes de renderizar
+  const analisesIA = AIEngine.analisarEstoque().analises;
 
   produtos.forEach(p => {
     // Formatação de badge para estoque
@@ -54,6 +57,11 @@ function renderizarTabela() {
       <td><span class="badge ${badgeClass} fs-6">${p.quantidade}</span></td>
       <td>${p.estoqueMinimo}</td>
       <td>${dataFormatada}</td>
+      <td>
+        <span class="badge ${analisesIA[p.id].classeBadge}">
+          ${analisesIA[p.id].statusRisco}
+        </span>
+      </td>
       <td class="text-center" style="display: ${isAdmin ? 'table-cell' : 'none'}">
         <button class="btn btn-sm btn-outline-primary btn-action" onclick="prepararEdicao(${p.id})" data-bs-toggle="modal" data-bs-target="#produtoModal">
           <i class="bi bi-pencil"></i> Editar
@@ -73,6 +81,10 @@ function prepararNovoProduto() {
   document.getElementById('produtoModalLabel').textContent = 'Novo Produto';
 }
 
+function prepararNovaCategoria() {
+  // Ignorar caso clique no antigo botão acidentalmente
+}
+
 function prepararEdicao(id) {
   const produtos = getProdutos();
   const prod = produtos.find(p => p.id === id);
@@ -84,6 +96,21 @@ function prepararEdicao(id) {
     document.getElementById('prodQtd').value = prod.quantidade;
     document.getElementById('prodMin').value = prod.estoqueMinimo;
     document.getElementById('prodVal').value = prod.validade || '';
+
+    // Integracao IA na modal
+    const analisesIA = AIEngine.analisarEstoque().analises;
+    const iaData = analisesIA[id];
+    const suggestionBox = document.getElementById('iaSuggestionBox');
+    const suggestionText = document.getElementById('iaSuggestionText');
+    const btnAplicarIA = document.getElementById('btnAplicarIA');
+
+    if (iaData && iaData.sugestaoCompra > 0) {
+      suggestionBox.classList.remove('d-none');
+      suggestionText.innerHTML = `O estoque deste item se esgotará em <strong>${iaData.diasRestantes} dias</strong>! Sugerimos reposição imediata.`;
+      btnAplicarIA.href = `movimentacoes.html?produto_id=${id}&qtd=${iaData.sugestaoCompra}&tipo=entrada`;
+    } else {
+      suggestionBox.classList.add('d-none');
+    }
   }
 }
 

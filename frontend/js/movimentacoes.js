@@ -14,6 +14,22 @@ document.addEventListener('DOMContentLoaded', () => {
 
   carregarSelectProdutos();
 
+  // Verifica se existe alguma sugestão de IA vindo pela URL e preenche automaticamente
+  const urlParams = new URLSearchParams(window.location.search);
+  const aiProdId = urlParams.get('produto_id');
+  const aiQtd = urlParams.get('qtd');
+  const aiTipo = urlParams.get('tipo');
+
+  if (aiProdId && aiQtd) {
+    document.getElementById('movProduto').value = aiProdId;
+    document.getElementById('movQtd').value = aiQtd;
+    if (aiTipo === 'entrada') {
+      document.getElementById('tipoEntrada').checked = true;
+    }
+    // Mostra um aviso proativo confirmando a automação da IA
+    mostrarAlerta('🤖 Preenchimento Automático da IA: Confirme os dados e clique em Registrar.', 'info');
+  }
+
   document.getElementById('movimentacaoForm').addEventListener('submit', (e) => {
     e.preventDefault();
     registrarMovimentacao();

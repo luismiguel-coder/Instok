@@ -18,5 +18,12 @@ Este projeto é um protótipo funcional e estático do sistema de gestão de est
 - **Componentização com Bootstrap**: Utilização de Cards, Modais, e sistema de Grid do Bootstrap para construir telas rápidas e altamente responsivas.
 - **Simulação com `localStorage`**: Usado para manter o estado de usuário logado (Perfil "Admin" por padrão) e testar a navegação.
 
+## Módulo de IA Preditiva Simulado
+Este protótipo agora conta com uma camada de **Inteligência Artificial (simulada em JavaScript)** que atua calculando riscos.
+Ela realiza:
+1. **Previsão de Esgotamento**: Baseando-se num giro de produtos, diz se o estoque vai acabar nos próximos 5 dias.
+2. **Sugestão de Reposição**: Se o item está esgotando, ela exibe o botão `"🤖 Aplicar Sugestão da IA"`. Ao clicar, a IA preenche o formulário de Entrada de Estoque com a quantidade matemática exata sugerida para repor o mínimo seguro (`(Minimo * 2) - Atual`).
+3. **Alertas no Dashboard**: Um painel exclusivo para insights preditivos da Instock AI.
+
 ## Próximos Passos
-- Integração com Back-end Node.js e banco de dados MySQL para substituir a camada de mocks em JavaScript.
+- Integração com Back-end Node.js e banco de dados MySQL para substituir a camada de mocks em JavaScript e permitir que uma API Python ou Node processe algoritmos de IA reais baseados em histórico de transações.

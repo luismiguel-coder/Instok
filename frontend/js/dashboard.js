@@ -53,7 +53,49 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // Atualizar a UI
+  // ========== INTEGRAÇÃO COM INSTOCK AI ==========
+  const iaResult = AIEngine.analisarEstoque();
+  const alertasListIA = document.getElementById('aiAlertsList');
+  const recomendationListIA = document.getElementById('aiRecomendationList');
+  
+  alertasListIA.innerHTML = '';
+  recomendationListIA.innerHTML = '';
+
+  let temRecomendacao = false;
+  
+  if (iaResult.insightsGlobais.length === 0) {
+    alertasListIA.innerHTML = '<li><i class="bi bi-check-circle-fill text-success"></i> Estoque estabilizado. Nenhum risco detectado.</li>';
+  } else {
+    iaResult.insightsGlobais.forEach(insight => {
+      const icone = insight.tipo === 'ruptura' ? '<i class="bi bi-exclamation-triangle-fill text-danger"></i>' : '<i class="bi bi-info-circle-fill text-warning"></i>';
+      alertasListIA.innerHTML += `<li class="mb-2">${icone} ${insight.mensagem}</li>`;
+      
+      // Gera recomendação se houver sugestão de compra
+      const dadosAnalise = iaResult.analises[insight.produtoId];
+      if (dadosAnalise && dadosAnalise.sugestaoCompra > 0) {
+        temRecomendacao = true;
+        const produtosRec = getProdutos();
+        const nomeProd = produtosRec.find(p => p.id === insight.produtoId)?.nome || `Produto #${insight.produtoId}`;
+        
+        recomendationListIA.innerHTML += `
+          <li class="mb-2 p-2 border rounded bg-light">
+            <span class="ai-badge me-2">Recomendação IA</span> 
+            Solicitar reposição de <strong>${dadosAnalise.sugestaoCompra} unidades</strong> do item <strong>${nomeProd}</strong>.
+            <br>
+            <a href="movimentacoes.html?produto_id=${insight.produtoId}&qtd=${dadosAnalise.sugestaoCompra}&tipo=entrada" class="btn btn-sm btn-outline-primary mt-1">
+              🤖 Agendar Entrada
+            </a>
+          </li>`;
+      }
+    });
+  }
+
+  if (!temRecomendacao) {
+    recomendationListIA.innerHTML = '<li class="text-muted">Nenhuma reposição urgente sugerida no momento.</li>';
+  }
+  // ===============================================
+
+  // Atualizar a UI Convencional
   document.getElementById('totalProdutos').textContent = total;
   document.getElementById('estoqueBaixo').textContent = countBaixo;
   document.getElementById('proxVencimento').textContent = countVencendo;
